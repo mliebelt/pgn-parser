@@ -37,8 +37,6 @@
     "peggy": "^5.0.6",
     "rollup": "^4.9.4",
     "rollup-plugin-dts": "^6.1.0",
-    "ts-loader": "^9.5.1",
-    "ts-node": "^10.9.1",
     "tsx": "^4.23.15",
     "typescript": "6.0.3",
     "uvu": "^0.5.6"
