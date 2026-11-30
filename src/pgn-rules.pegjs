@@ -321,7 +321,7 @@ nbr
   = !br ch:. { return ch; }
 
 commentEndOfLine
-  = semicolon cm:[^\n\r]* eol { return cm.join(""); }
+  = semicolon cm:[^\n\r]* (eol / !.) { return cm.join(""); }
 
 colorFields
   = cf:colorField ws cfl:("," ws colorField)*
@@ -428,7 +428,7 @@ variation
 
 // The lookahead does not use the rule comments, because that adds messages.
 variationComments
-  = &(((cl [^}]* cr / semicolon [^\n\r]* eol) ws)+ (pl / pr / bl / innerResult / !.)) cm:comments ws { return cm; }
+  = &(((cl [^}]* cr / semicolon [^\n\r]* (eol / !.)) ws)+ (pl / pr / bl / innerResult / !.)) cm:comments ws { return cm; }
 
 pl = '('
 

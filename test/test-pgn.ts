@@ -1,6 +1,6 @@
 import { test, suite } from "uvu";
 import assert from "uvu/assert";
-import { parseGame, parseGames } from "../src";
+import { parse, parseGame, parseGames } from "../src";
 import { ParseTree } from "../src";
 import { TagKeys, PgnMove } from "@mliebelt/pgn-types";
 
@@ -344,6 +344,27 @@ c5 Nf3`;
   let my_res = parsePgn(input);
   assert.is(my_res.length, 3);
   assert.is(my_res[0].commentAfter, " This is ignored up to end of line");
+});
+gameWithComments("should accept end-of-line comment at the end of input (#893)", function () {
+  let my_res = parseGame("1. e4 e5 ; end");
+  assert.is(my_res.moves.length, 2);
+  assert.is(my_res.moves[1].commentAfter, " end");
+});
+gameWithComments("should accept end-of-line comment at the end of input with trailing newline (#893)", function () {
+  let my_res = parseGame("1. e4 e5 ; end\n");
+  assert.is(my_res.moves[1].commentAfter, " end");
+  my_res = <ParseTree>parse("1. e4 e5 ; end\n", { startRule: "game" });
+  assert.is(my_res.moves[1].commentAfter, " end");
+});
+gameWithComments("should accept end-of-line comment after a variation at the end of input (#893)", function () {
+  let my_res = parseGame("1. e4 e5 (1... c5) ; end");
+  assert.is(my_res.moves[1].variations.length, 1);
+  assert.is(my_res.moves[1].commentAfter, " end");
+});
+gameWithComments("should keep end-of-line comment followed by more moves (#893)", function () {
+  let my_res = parseGame("1. e4 e5 ; end\n2. Nf3");
+  assert.is(my_res.moves.length, 3);
+  assert.is(my_res.moves[1].commentAfter, " end");
 });
 gameWithComments("should parse both eol and normal comments", function () {
   let input = `c4 { normal } c5;symmetrical move
