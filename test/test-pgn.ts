@@ -718,7 +718,9 @@ complexOrErrors("should allow alternative syntax for catching exceptions", () =>
     () => parsePgn("1. . ."),
     (err: any) => {
       assert.is(err.name, "SyntaxError");
-      assert.is(err.message, 'Expected "-", "O-O", "O-O-O", "Z0", "x", [RNBQKP], [a-h], or whitespace but "." found.');
+      // Exact wording of the expected-list depends on the peggy version, so check the stable parts only
+      assert.match(err.message, /^Expected .*"O-O".*\[RNBQKP\]/);
+      assert.ok(err.message.endsWith('but "." found.'));
       console.log(err.errorHint);
       return true;
     },
