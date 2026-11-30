@@ -3,7 +3,6 @@ import assert from "uvu/assert";
 import { parseGame, parseGames } from "../src";
 import { ParseTree } from "../src";
 import { TagKeys, PgnMove } from "@mliebelt/pgn-types";
-import { getInputFileNameFromOutput } from "ts-loader/dist/instances";
 
 const xtest = (exampleSkippedTest: string, p: () => void) => {};
 function parsePgn(string: string): PgnMove[] {

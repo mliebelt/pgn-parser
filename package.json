@@ -37,9 +37,7 @@
     "peggy": "^5.0.6",
     "rollup": "^4.9.4",
     "rollup-plugin-dts": "^6.1.0",
-    "ts-loader": "^9.5.1",
-    "ts-node": "^10.9.1",
-    "tsm": "^2.0.0",
+    "tsx": "^4.23.15",
     "typescript": "6.0.3",
     "uvu": "^0.5.6"
   },
@@ -51,7 +49,7 @@
     "cjs": "tsc -p tsconfig.json",
     "umd": "rollup lib/mjs/index.js -c rollup.config.mjs -o lib/index.umd.js -f umd",
     "dts": "cp src/_pgn-parser-types.d.ts lib/mjs/ && rollup -c rollup.config-dts.mjs",
-    "test": "uvu -r tsm test",
+    "test": "uvu -r tsx test",
     "prepare": "npm run build && npm test"
   }
 }
