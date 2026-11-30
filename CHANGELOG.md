@@ -3,13 +3,35 @@
 All notable changes to this project will be documented in this file.
 This project adheres to [Semantic Versioning](http://semver.org/).
 
-## Not released
+## [1.4.20](https://www.npmjs.com/package/@mliebelt/pgn-parser/v/1.4.20) 26-11-30
+
+### Changed
+
+* Parser regenerated with peggy 5.1.1 (was still generated with 4.2.0). The wording of syntax error messages changed slightly: peggy 5 no longer lists `whitespace` among the expected tokens.
+* [#488](https://github.com/mliebelt/pgn-parser/issues/488) Finished migration from mocha to uvu: tests now run with `tsx` (instead of `tsm`), removed unused `ts-node` and `ts-loader`
+* Upgraded to Typescript 6, fixed compiler compatibility
+* Dependency updates, `npm audit` reports no vulnerabilities (esbuild now provided by `tsx`)
+
+### Fixed
+
+* [#893](https://github.com/mliebelt/pgn-parser/issues/893) Accept a `;` end-of-line comment on the last line (with or without trailing newline)
+* Read comments after a variation that are followed by another variation, the result or the end of the game ([#903](https://github.com/mliebelt/pgn-parser/pull/903), thanks to bardrop)
+
+## [1.4.19](https://www.npmjs.com/package/@mliebelt/pgn-parser/v/1.4.19) 25-10-04
 
 ### Changed
 
 ### Fixed
 
-* Read comments after a variation that are followed by another variation, the result or the end of the game
+* [#744](https://github.com/mliebelt/pgn-parser/issues/744) Fixed wrong handling of mixed comments (e.g. `colorArrows` in the game comment were not parsed)
+
+## [1.4.18](https://www.npmjs.com/package/@mliebelt/pgn-parser/v/1.4.18) 25-05-07
+
+### Changed
+
+* [#683](https://github.com/mliebelt/pgn-parser/issues/683) `errorHint` is now added to the `SyntaxError` of `parseGames` as well
+
+### Fixed
 
 ## [1.4.17](https://www.npmjs.com/package/@mliebelt/pgn-parser/v/1.4.17) 25-05-04
 
