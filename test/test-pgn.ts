@@ -742,7 +742,6 @@ complexOrErrors("should allow alternative syntax for catching exceptions", () =>
       // Exact wording of the expected-list depends on the peggy version, so check the stable parts only
       assert.match(err.message, /^Expected .*"O-O".*\[RNBQKP\]/);
       assert.ok(err.message.endsWith('but "." found.'));
-      console.log(err.errorHint);
       return true;
     },
   );

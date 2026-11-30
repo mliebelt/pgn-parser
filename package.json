@@ -20,12 +20,14 @@
     "doc/*",
     "bin/*"
   ],
-  "bin": "./bin/pgn-to-json.js",
+  "bin": {
+    "pgn-parser": "bin/pgn-to-json.js"
+  },
   "author": "mliebelt",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
-    "url": "https://github.com/mliebelt/pgn-parser.git"
+    "url": "git+https://github.com/mliebelt/pgn-parser.git"
   },
   "dependencies": {
     "@mliebelt/pgn-types": "^1.0.4"
