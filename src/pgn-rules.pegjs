@@ -420,11 +420,13 @@ digit
 // A comment behind a variation that is not followed by a move belongs to the move the variation was given for.
 variations
   = head:variation tail:(cm:variationComments? vari:variation { return { comments: cm, variation: vari }; })* last:variationComments?
-    { return { variations: [head].concat(tail.map(t => t.variation)),
+    { return { variations: [head].concat(tail.map(t => t.variation)).filter(v => v),
         comments: tail.map(t => t.comments).concat([last]).filter(c => c) }; }
 
+// An empty variation like "( )" or "( 10...)" is not valid PGN, but is ignored to read the game anyway.
 variation
   = pl vari:pgn pr ws { return vari; }
+  / pl ws (moveNumber ws)? pr ws { addMessage({ message: `Empty variation ignored` }); return null; }
 
 // The lookahead does not use the rule comments, because that adds messages.
 variationComments

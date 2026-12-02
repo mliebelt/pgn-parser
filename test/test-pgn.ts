@@ -565,6 +565,58 @@ parsingVariations("should read comments after a variation at the end of each gam
   assert.is(my_res[1].moves[0].commentAfter, "b");
   assert.is(my_res[2].moves[0].notation.notation, "f4");
 });
+parsingVariations("should drop an empty variation", function () {
+  let my_res = <ParseTree>parseGame("1. e4 {a} ( ) 1... e5 (1... c5) () 2. Nf3 *", { startRule: "game" });
+  assert.is(my_res.moves.length, 3);
+  assert.is(my_res.moves[0].commentAfter, "a");
+  assert.is(my_res.moves[0].variations.length, 0);
+  assert.is(my_res.moves[1].variations.length, 1);
+  assert.is(my_res.moves[1].variations[0][0].notation.notation, "c5");
+  assert.is(my_res.moves[1].notation.notation, "e5");
+  assert.is(my_res.moves[1].turn, "b");
+  assert.is(my_res.moves[2].notation.notation, "Nf3");
+  assert.is(my_res.moves[2].moveNumber, 2);
+  assert.is(my_res.moves[2].turn, "w");
+  assert.is(my_res.messages.length, 2);
+  assert.is(my_res.messages[0].message, "Empty variation ignored");
+});
+parsingVariations("should drop a variation with only a move number", function () {
+  let my_res = <ParseTree>parseGame("1. e4 e5 ( 1...) 2. Nf3 (2.) (2. Nc3) ( 2 . ) Nc6 *", { startRule: "game" });
+  assert.is(my_res.moves.length, 4);
+  assert.is(my_res.moves[1].variations.length, 0);
+  assert.is(my_res.moves[2].variations.length, 1);
+  assert.is(my_res.moves[2].variations[0][0].notation.notation, "Nc3");
+  assert.is(my_res.moves[3].notation.notation, "Nc6");
+  assert.is(my_res.moves[3].turn, "b");
+  assert.is(my_res.messages.length, 3);
+});
+parsingVariations("should drop empty variations in a nested variation", function () {
+  let my_res = parsePgn("1. e4 e5 (1... c5 2. Nf3 ( ) (2. c3 ( 2...) d5) 2... d6) 2. Nf3");
+  assert.is(my_res.length, 3);
+  assert.is(my_res[1].variations.length, 1);
+  const vari = my_res[1].variations[0];
+  assert.is(vari.length, 3);
+  assert.is(vari[1].notation.notation, "Nf3");
+  assert.is(vari[1].variations.length, 1);
+  assert.is(vari[1].variations[0].length, 2);
+  assert.is(vari[1].variations[0][0].notation.notation, "c3");
+  assert.is(vari[1].variations[0][0].variations.length, 0);
+  assert.is(vari[1].variations[0][1].notation.notation, "d5");
+  assert.is(vari[1].variations[0][1].turn, "b");
+  assert.is(vari[2].notation.notation, "d6");
+  assert.is(my_res[2].notation.notation, "Nf3");
+});
+parsingVariations("should read all games when one game has empty variations", function () {
+  let my_res = parseGames('[White "A"]\n\n1. e4 ( ) e5 *\n\n[White "B"]\n\n1. d4 ( 1.) d5 ( 1...) 2. c4 *\n\n[White "C"]\n\n1. f4 *');
+  assert.is(my_res.length, 3);
+  assert.is(my_res[0].moves.length, 2);
+  assert.is(my_res[0].moves[0].variations.length, 0);
+  assert.is(my_res[0].messages.length, 1);
+  assert.is(my_res[1].moves.length, 3);
+  assert.is(my_res[1].messages.length, 2);
+  assert.is(my_res[2].moves[0].notation.notation, "f4");
+  assert.is(my_res[2].messages.length, 0);
+});
 parsingVariations.run();
 
 const parsingDifferentNotations = suite("Parsing PGN game with different notations used");

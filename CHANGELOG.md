@@ -3,6 +3,14 @@
 All notable changes to this project will be documented in this file.
 This project adheres to [Semantic Versioning](http://semver.org/).
 
+## Not released
+
+### Changed
+
+### Fixed
+
+* [#914](https://github.com/mliebelt/pgn-parser/issues/914) Ignore empty variations like `( )` and `( 10...)` (with a message), instead of failing to read the whole file
+
 ## [1.4.20](https://www.npmjs.com/package/@mliebelt/pgn-parser/v/1.4.20) 26-11-30
 
 ### Changed
