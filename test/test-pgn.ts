@@ -712,6 +712,21 @@ parsingNAGs("should understand multiple NAGs", function () {
   assert.is(my_res[1].nag[1], "$23");
   assert.is(my_res[1].nag[2], "$47");
 });
+// The symbols that are read as NAGs, with the number defined by the specification (or the glyph tables of pgn-reader).
+const nagSymbols: [string, string][] = [
+  ["!", "$1"], ["?", "$2"], ["!!", "$3"], ["??", "$4"], ["!?", "$5"], ["?!", "$6"],
+  ["‼", "$3"], ["⁇", "$4"], ["⁉", "$5"], ["⁈", "$6"], ["□", "$7"],
+  ["=", "$10"], ["∞", "$13"], ["⩲", "$14"], ["⩱", "$15"], ["±", "$16"], ["∓", "$17"], ["+-", "$18"], ["-+", "$19"],
+  ["⨀", "$22"], ["⟳", "$32"], ["↑", "$36"], ["→", "$40"], ["⇆", "$132"],
+];
+nagSymbols.forEach(([symbol, nag]) => {
+  parsingNAGs(`should read the symbol ${symbol} as ${nag}`, function () {
+    const my_res = parsePgn(`1. e4 ${symbol} e5`);
+    assert.equal(my_res[0].nag, [nag]);
+    const attached = parsePgn(`1. e4${symbol} e5`);
+    assert.equal(attached[0].nag, [nag]);
+  });
+});
 parsingNAGs.run();
 
 const parsingPromotions = suite("Parsing PGN game with all kinds of promotions");

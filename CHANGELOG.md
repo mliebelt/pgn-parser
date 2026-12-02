@@ -9,6 +9,7 @@ This project adheres to [Semantic Versioning](http://semver.org/).
 
 ### Fixed
 
+* [#916](https://github.com/mliebelt/pgn-parser/issues/916) The symbols `↑` and `→` are read as `$36` (initiative) and `$40` (attack), as defined by the specification (they were swapped). **The parse result changes for input with these symbols.**
 * [#914](https://github.com/mliebelt/pgn-parser/issues/914) Ignore empty variations like `( )` and `( 10...)` (with a message), instead of failing to read the whole file
 
 ## [1.4.20](https://www.npmjs.com/package/@mliebelt/pgn-parser/v/1.4.20) 26-11-30

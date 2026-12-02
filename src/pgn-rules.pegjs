@@ -502,8 +502,8 @@ nag
   / '-+' { return '$19';}
   / '⨀' { return '$22'; }
   / '⟳' { return '$32'; }
-  / '→' { return '$36'; }
-  / '↑' { return '$40'; }
+  / '↑' { return '$36'; }
+  / '→' { return '$40'; }
   / '⇆' { return '$132'; }
   / 'D' { return '$220'; }
 

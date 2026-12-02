@@ -369,8 +369,8 @@ function peg$parse(input, options) {
   const peg$c199 = "-+";
   const peg$c200 = "\u2A00";
   const peg$c201 = "\u27F3";
-  const peg$c202 = "\u2192";
-  const peg$c203 = "\u2191";
+  const peg$c202 = "\u2191";
+  const peg$c203 = "\u2192";
   const peg$c204 = "\u21C6";
   const peg$c205 = "D";
   const peg$c206 = "x";
@@ -590,8 +590,8 @@ function peg$parse(input, options) {
   const peg$e211 = peg$literalExpectation("-+", false);
   const peg$e212 = peg$literalExpectation("\u2A00", false);
   const peg$e213 = peg$literalExpectation("\u27F3", false);
-  const peg$e214 = peg$literalExpectation("\u2192", false);
-  const peg$e215 = peg$literalExpectation("\u2191", false);
+  const peg$e214 = peg$literalExpectation("\u2191", false);
+  const peg$e215 = peg$literalExpectation("\u2192", false);
   const peg$e216 = peg$literalExpectation("\u21C6", false);
   const peg$e217 = peg$literalExpectation("D", false);
   const peg$e218 = peg$classExpectation([["1", "8"], ["a", "h"]], false, false, false);
@@ -7142,7 +7142,7 @@ function peg$parse(input, options) {
                                               s0 = s1;
                                               if (s0 === peg$FAILED) {
                                                 s0 = peg$currPos;
-                                                if (input.charCodeAt(peg$currPos) === 8594) {
+                                                if (input.charCodeAt(peg$currPos) === 8593) {
                                                   s1 = peg$c202;
                                                   peg$currPos++;
                                                 } else {
@@ -7156,7 +7156,7 @@ function peg$parse(input, options) {
                                                 s0 = s1;
                                                 if (s0 === peg$FAILED) {
                                                   s0 = peg$currPos;
-                                                  if (input.charCodeAt(peg$currPos) === 8593) {
+                                                  if (input.charCodeAt(peg$currPos) === 8594) {
                                                     s1 = peg$c203;
                                                     peg$currPos++;
                                                   } else {
