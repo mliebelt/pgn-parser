@@ -492,20 +492,43 @@ nag
   / '⁉' { return '$5'; }
   / '⁈' { return '$6'; }
   / '□' { return '$7'; }
+  / '=∞' { return '$44'; }
+  / '==' { return '$144'; }
   / '=' { return '$10'; }
   / '∞' { return '$13'; }
   / '⩲' { return '$14'; }
   / '⩱' { return '$15';}
   / '±' { return '$16';}
   / '∓' { return '$17';}
-  / '+-' { return '$18';}
-  / '-+' { return '$19';}
+  / ('+-' / '+−') { return '$18';}
+  / ('-+' / '−+') { return '$19';}
   / '⨀' { return '$22'; }
+  / '○' { return '$26'; }
   / '⟳' { return '$32'; }
   / '↑' { return '$36'; }
   / '→' { return '$40'; }
   / '⇆' { return '$132'; }
+  / '⊕' { return '$138'; }
+  / ('∆' / 'Δ') { return '$140'; }
+  / '∇' { return '$141'; }
+  / '⌓' { return '$142'; }
+  / '<=' { return '$143'; }
+  / 'RR' nagLetterEnd { return '$145'; }
+  / 'N' nagLetterEnd { return '$146'; }
   / 'D' { return '$220'; }
+  / '⬒' { return '$220'; }
+  / '⬓' { return '$221'; }
+  / '⇔' { return '$239'; }
+  / '⇗' { return '$240'; }
+  / '⊞' { return '$241'; }
+  / '⟫' { return '$242'; }
+  / '⟪' { return '$243'; }
+  / '✕' { return '$244'; }
+  / '⊥' { return '$245'; }
+
+// NAGs written with letters (`N`, `RR`) must not be the start of a move like `Nf3`: they end at whitespace, a comment, a variation, another NAG or the end.
+nagLetterEnd
+  = &([ \t\n\r(){;$] / !.)
 
 discriminator
   = column

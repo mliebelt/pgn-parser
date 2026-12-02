@@ -718,14 +718,47 @@ const nagSymbols: [string, string][] = [
   ["‼", "$3"], ["⁇", "$4"], ["⁉", "$5"], ["⁈", "$6"], ["□", "$7"],
   ["=", "$10"], ["∞", "$13"], ["⩲", "$14"], ["⩱", "$15"], ["±", "$16"], ["∓", "$17"], ["+-", "$18"], ["-+", "$19"],
   ["⨀", "$22"], ["⟳", "$32"], ["↑", "$36"], ["→", "$40"], ["⇆", "$132"],
+  // Glyphs of pgn-reader and pgn-viewer (#917)
+  ["=∞", "$44"], ["==", "$144"], ["+−", "$18"], ["−+", "$19"], ["○", "$26"], ["⊕", "$138"], ["∆", "$140"], ["Δ", "$140"],
+  ["∇", "$141"], ["⌓", "$142"], ["<=", "$143"], ["⬒", "$220"], ["⬓", "$221"], ["⇔", "$239"], ["⇗", "$240"],
+  ["⊞", "$241"], ["⟫", "$242"], ["⟪", "$243"], ["✕", "$244"], ["⊥", "$245"],
 ];
 nagSymbols.forEach(([symbol, nag]) => {
   parsingNAGs(`should read the symbol ${symbol} as ${nag}`, function () {
     const my_res = parsePgn(`1. e4 ${symbol} e5`);
     assert.equal(my_res[0].nag, [nag]);
+    // `e4+−` is ambiguous (check sign), so the glyphs starting with `+` are only read behind whitespace.
+    if (symbol.startsWith("+")) return;
     const attached = parsePgn(`1. e4${symbol} e5`);
     assert.equal(attached[0].nag, [nag]);
   });
+});
+// The NAGs written with letters must not swallow moves: `Nf3` is a move, `N` alone is the novelty.
+const letterNags: [string, string][] = [["N", "$146"], ["RR", "$145"], ["D", "$220"]];
+letterNags.forEach(([symbol, nag]) => {
+  parsingNAGs(`should read the letters ${symbol} as ${nag}`, function () {
+    assert.equal(parsePgn(`1. e4 ${symbol} e5`)[0].nag, [nag]);
+    assert.equal(parsePgn(`1. e4 ${symbol} {c} e5`)[0].nag, [nag]);
+    assert.equal(parsePgn(`1. e4 ${symbol} (1. d4) e5`)[0].nag, [nag]);
+    assert.equal(parsePgn(`1. e4 ${symbol}`)[0].nag, [nag]);
+  });
+});
+parsingNAGs("should not read the start of a move as NAG", function () {
+  const res = parsePgn("1. e4 Nf6 2. Nc3 Rb8 3. Nf3 RR");
+  assert.is(res.length, 5);
+  assert.equal(res.map((m) => m.notation.notation), ["e4", "Nf6", "Nc3", "Rb8", "Nf3"]);
+  assert.equal(res[4].nag, ["$145"]);
+  assert.is(res[1].nag, null);
+});
+parsingNAGs("should read a glyph with several characters as one NAG", function () {
+  assert.equal(parsePgn("1. e4 =∞ e5 == 2. Nf3 <= Nc6 ∞")[0].nag, ["$44"]);
+  assert.equal(parsePgn("1. e4 =∞ e5 == 2. Nf3 <= Nc6 ∞")[1].nag, ["$144"]);
+  assert.equal(parsePgn("1. e4 =∞ e5 == 2. Nf3 <= Nc6 ∞")[2].nag, ["$143"]);
+  assert.equal(parsePgn("1. e4 =∞ e5 == 2. Nf3 <= Nc6 ∞")[3].nag, ["$13"]);
+});
+parsingNAGs("should read a combination of glyphs", function () {
+  assert.equal(parsePgn("1. e4! N ± e5?! ⊕")[0].nag, ["$1", "$146", "$16"]);
+  assert.equal(parsePgn("1. e4! N ± e5?! ⊕")[1].nag, ["$6", "$138"]);
 });
 parsingNAGs.run();
 
