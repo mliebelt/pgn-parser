@@ -7,6 +7,12 @@ This project adheres to [Semantic Versioning](http://semver.org/).
 
 ### Changed
 
+### Fixed
+
+## [1.5.0](https://www.npmjs.com/package/@mliebelt/pgn-parser/v/1.5.0) 26-12-02
+
+### Changed
+
 * [#917](https://github.com/mliebelt/pgn-parser/issues/917) More NAG glyphs are read as symbols (all that `pgn-reader` and `pgn-viewer` know): `=∞` (44), `==` (144), `<=` (143), `∆`/`Δ` (140), `∇` (141), `⌓` (142), `⊕` (138), `○` (26), `N` (146), `RR` (145), `⬒` (220), `⬓` (221), `⇔ ⇗ ⊞ ⟫ ⟪ ✕ ⊥` (239–245), and `+−` / `−+` with the Unicode minus. `N` and `RR` are only read as NAG when they are not the start of a move (`Nf3`).
 
 ### Fixed
