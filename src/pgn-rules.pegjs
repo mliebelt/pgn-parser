@@ -183,9 +183,13 @@ blackClockKey           =  'BlackClock'
 anyKey                  =  stringNoQuot
 
 
-ws "whitespace" = [ \t\n\r]*
+ws "whitespace" = ([ \t\n\r] / escapeLine)*
 wsp = [ \t\n\r]+
 eol = [\n\r]+
+
+// PGN spec 6: a line that starts with "%" is ignored (but not inside a comment, see innerComment).
+escapeLine
+  = &{ var o = offset(); return o === 0 || "\n\r\uFEFF".indexOf(input.charAt(o - 1)) >= 0; } "%" [^\n\r]*
 
 esc_quotation
   = '\\"' { return  '\"'; }
@@ -297,20 +301,21 @@ comment
   / cl cm:innerComment cr { return cm;}
   / cm:commentEndOfLine { return { comment: cm}; }
 
+// Whitespace in a comment is "_", so a line that starts with "%" stays part of the comment.
 innerComment
-  = ws bl "%csl" wsp cf:colorFields? ws br ws tail:(ic:innerComment { return ic })*
+  = _ bl "%csl" wsp cf:colorFields? _ br _ tail:(ic:innerComment { return ic })*
       { return merge([{ colorFields: cf }].concat(tail)) }
-  / ws bl "%cal" wsp ca:colorArrows? ws br ws tail:(ic:innerComment { return ic })*
+  / _ bl "%cal" wsp ca:colorArrows? _ br _ tail:(ic:innerComment { return ic })*
       { return merge([{ colorArrows: ca }].concat(tail)) }
-  / ws bl "%" cc:clockCommand1D wsp cv:clockValue1D ws br ws tail:(ic:innerComment { return ic })*
+  / _ bl "%" cc:clockCommand1D wsp cv:clockValue1D _ br _ tail:(ic:innerComment { return ic })*
       { var ret = {}; ret[cc]= cv; return merge([ret].concat(tail)) }
-  / ws bl "%" cc:clockCommand2D wsp cv:clockValue2D ws br ws tail:(ic:innerComment { return ic })*
+  / _ bl "%" cc:clockCommand2D wsp cv:clockValue2D _ br _ tail:(ic:innerComment { return ic })*
       { var ret = {}; ret[cc]= cv; return merge([ret].concat(tail)) }
-  / ws bl "%eval" wsp ev:stringNoQuot ws br ws tail:(ic:innerComment { return ic })*
+  / _ bl "%eval" wsp ev:stringNoQuot _ br _ tail:(ic:innerComment { return ic })*
       { var ret = {};  ret["eval"]= parseFloat(ev); return merge([ret].concat(tail)) }
-  / ws bl "%" ac:stringNoQuot wsp val:nbr+ br ws tail:(ic:innerComment { return ic })*
+  / _ bl "%" ac:stringNoQuot wsp val:nbr+ br _ tail:(ic:innerComment { return ic })*
       { var ret = {}; ret[ac]= val.join(""); return merge([ret].concat(tail)) }
-  / c:nonCommand+ tail:(ws ic:innerComment { return ic })*
+  / c:nonCommand+ tail:(_ ic:innerComment { return ic })*
       { if (tail.length > 0) { return merge([{ comment: trimEnd(c.join("")) }].concat(tail)) }
         else { return { comment: c.join("") } } }
 
@@ -324,14 +329,14 @@ commentEndOfLine
   = semicolon cm:[^\n\r]* (eol / !.) { return cm.join(""); }
 
 colorFields
-  = cf:colorField ws cfl:("," ws colorField)*
+  = cf:colorField _ cfl:("," _ colorField)*
   { var arr = []; arr.push(cf); for (var i=0; i < cfl.length; i++) { arr.push(cfl[i][2])}; return arr; }
 
 colorField
   = col:color f:field { return col + f; }
 
 colorArrows
-  = cf:colorArrow ws cfl:("," ws colorArrow)*
+  = cf:colorArrow _ cfl:("," _ colorArrow)*
   { var arr = []; arr.push(cf); for (var i=0; i < cfl.length; i++) { arr.push(cfl[i][2])}; return arr; }
 
 colorArrow

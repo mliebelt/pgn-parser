@@ -9,6 +9,8 @@ This project adheres to [Semantic Versioning](http://semver.org/).
 
 ### Fixed
 
+* [#930](https://github.com/mliebelt/pgn-parser/issues/930) Ignore lines that start with `%` (escape mechanism, see spec section 6), instead of failing to read the file. A `%` line inside a comment stays part of the comment.
+
 ## [1.5.0](https://www.npmjs.com/package/@mliebelt/pgn-parser/v/1.5.0) 26-12-02
 
 ### Changed
