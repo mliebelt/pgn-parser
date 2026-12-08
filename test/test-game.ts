@@ -133,6 +133,48 @@ beingMoreRobust("should read result including whitespace", function () {
     })
 beingMoreRobust.run()
 
+// See PGN spec 6: a line that starts with "%" is ignored.
+const readingEscapeLines = suite("When reading lines that start with % (escape mechanism)")
+readingEscapeLines("should ignore escape lines before, between and after the tags", function () {
+        let res = parseGame('% exported by tool X\n[White "Me"]\n%private data\n[Black "Magnus"]\n%\n\n1. e4 e5 *')
+        assert.is(res.tags.White, "Me")
+        assert.is(res.tags.Black, "Magnus")
+        assert.is(res.moves.length, 2)
+        assert.is(res.messages.length, 0)
+    })
+readingEscapeLines("should ignore escape lines in the moves", function () {
+        let res = parseGame('1. e4 e5\n% 2. d4\n2. Nf3 {a}\n%{ not a comment\nNc6 ; b\n% c\n3. Bb5 (3. Bc4\n%d\nBc5) *')
+        assert.is(res.moves.length, 5)
+        assert.is(res.moves[2].notation.notation, "Nf3")
+        assert.is(res.moves[2].commentAfter, "a")
+        assert.is(res.moves[3].notation.notation, "Nc6")
+        assert.is(res.moves[3].commentAfter, " b")
+        assert.is(res.moves[4].notation.notation, "Bb5")
+        assert.is(res.moves[4].variations[0][1].notation.notation, "Bc5")
+    })
+readingEscapeLines("should ignore escape lines with other line endings and after a BOM", function () {
+        let res = parseGame('1. e4\r\n% x\r\ne5\r% y\rNf3 *')
+        assert.is(res.moves.length, 3)
+        assert.is(res.moves[2].notation.notation, "Nf3")
+        res = parseGame('﻿% x\n1. e4 *')
+        assert.is(res.moves[0].notation.notation, "e4")
+    })
+readingEscapeLines("should ignore escape lines between games", function () {
+        let res = parseGames('%start\n[White "A"]\n\n1. e4 *\n\n% next game\n[White "B"]\n\n1. d4 *\n%end')
+        assert.is(res.length, 2)
+        assert.is(res[0].tags.White, "A")
+        assert.is(res[1].tags.White, "B")
+        assert.is(res[1].moves[0].notation.notation, "d4")
+    })
+readingEscapeLines("should only use a % at the start of a line outside of comments as escape", function () {
+        assert.throws(() => parseGame('1. e4 % e5 *'))
+        let res = parseGame('1. e4 {a\n% b} e5 {[%clk 0:00:05]\n% c} *')
+        assert.is(res.moves[0].commentAfter, "a\n% b")
+        assert.is(res.moves[1].commentAfter, "% c")
+        assert.is(res.moves[1].commentDiag.clk, "0:00:05")
+    })
+readingEscapeLines.run()
+
 const gameWithComment = suite("When reading a game with gameComment")
 gameWithComment ("should read normal comment at the beginning", function () {
         let res = parseGame("{test} 1. e4")
