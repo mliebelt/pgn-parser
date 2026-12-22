@@ -12,3 +12,7 @@ updates:
     # See mliebelt/pgn-writer#357.
     - dependency-name: "typescript"
       update-types: ["version-update:semver-major"]
+    # rollup 5 is blocked until rollup-plugin-dts supports it
+    # (6.5.1 peers rollup ^3 || ^4); remove this rule once it does.
+    - dependency-name: "rollup"
+      update-types: ["version-update:semver-major"]
