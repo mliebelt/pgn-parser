@@ -37,7 +37,7 @@
     "@rollup/plugin-node-resolve": "^16.0.0",
     "@types/node": "^26.0.0",
     "peggy": "^5.0.6",
-    "rollup": "^4.9.4",
+    "rollup": "^5.0.4",
     "rollup-plugin-dts": "^6.1.0",
     "tsx": "^4.23.15",
     "typescript": "6.0.3",
