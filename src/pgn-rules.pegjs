@@ -424,9 +424,9 @@ digit
 
 // A comment behind a variation that is not followed by a move belongs to the move the variation was given for.
 variations
-  = head:variation tail:(cm:variationComments? vari:variation { return { comments: cm, variation: vari }; })* last:variationComments?
-    { return { variations: [head].concat(tail.map(t => t.variation)).filter(v => v),
-        comments: tail.map(t => t.comments).concat([last]).filter(c => c) }; }
+  = list:(vari:variation cm:variationComments? { return { variation: vari, comments: cm }; })+
+    { return { variations: list.map(e => e.variation).filter(v => v),
+        comments: list.map(e => e.comments).filter(c => c) }; }
 
 // An empty variation like "( )" or "( 10...)" is not valid PGN, but is ignored to read the game anyway.
 variation
