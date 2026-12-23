@@ -654,7 +654,7 @@ function peg$parse(input, options) {
   function peg$f3(t, c, p) {
     //console.log("Length pgn: " + p.length);
     var mess = messages; messages = [];
-    return { tags: t, gameComment: c, moves: p, messages: mess };  }
+    return { tags: t, gameComment: commentDiags(c || []), moves: p, messages: mess };  }
   function peg$f4(head, m) {    return m;  }
   function peg$f5(head, tail) {
     var result = {};
@@ -761,22 +761,20 @@ function peg$parse(input, options) {
   function peg$f90(digits) {    return makeInteger(digits);  }
   function peg$f91(cm, mn, hm, nag, dr, an, vari, all) {    var arr = (all ? all : []);
          var move = {}; move.moveNumber = mn; move.notation = hm;
-         var ca = an.comments; nag = (nag || []).concat(an.nags);
-         if (vari && vari.comments.length > 0) { ca = merge((ca ? [ca] : []).concat(vari.comments)); }
-         if (ca) { move.commentAfter = ca.comment };
-         if (cm) { move.commentMove = cm.comment };
+         var ca = an.comments.concat(vari ? vari.comments : []); nag = (nag || []).concat(an.nags);
+         if (ca.length > 0) { move.commentAfter = commentTexts(ca) };
+         if (cm) { move.commentMove = commentTexts(cm) };
          if (dr) { move.drawOffer = true };
          move.variations = (vari ? vari.variations : []); move.nag = (nag.length > 0 ? nag : null); arr.unshift(move);
-         move.commentDiag = ca;
+         move.commentDiag = commentDiags(ca);
          return arr;  }
   function peg$f92(e) {return e;  }
   function peg$f93(eg) {    return [eg];  }
   function peg$f94(n) {    return { nags: n };  }
   function peg$f95(cm) {    return { comments: cm };  }
-  function peg$f96(list) {    var cms = list.map(e => e.comments).filter(c => c);
-         return { nags: list.flatMap(e => e.nags || []), comments: cms.length > 0 ? merge(cms) : null };  }
+  function peg$f96(list) {    return { nags: list.flatMap(e => e.nags || []), comments: list.flatMap(e => e.comments || []) };  }
   function peg$f97(cf, c) {    return c  }
-  function peg$f98(cf, cfl) {    return merge([cf].concat(cfl))  }
+  function peg$f98(cf, cfl) {    return [cf].concat(cfl)  }
   function peg$f99() {    return;  }
   function peg$f100(cm) {    return cm;  }
   function peg$f101(cm) {    return { comment: cm};  }
@@ -843,7 +841,7 @@ function peg$parse(input, options) {
   function peg$f139(d) {    return d;  }
   function peg$f140(vari, cm) {    return { variation: vari, comments: cm };  }
   function peg$f141(list) {    return { variations: list.map(e => e.variation).filter(v => v),
-           comments: list.map(e => e.comments).filter(c => c) };  }
+           comments: list.flatMap(e => e.comments || []) };  }
   function peg$f142(vari) {    return vari;  }
   function peg$f143() {    addMessage({ message: `Empty variation ignored` }); return null;  }
   function peg$f144(cm) {    return cm;  }
@@ -7885,6 +7883,18 @@ function peg$parse(input, options) {
       }
     })
     return ret
+  }
+
+  // With the option `comments: "separate"`, each comment is kept as its own element. By default, all are merged.
+  function commentDiags(comments) {
+    if (options.comments === "separate") return comments.filter(c => c)
+    return comments.length > 0 ? merge(comments) : null
+  }
+
+  function commentTexts(comments) {
+    if (options.comments !== "separate") return merge(comments).comment
+    var texts = comments.map(c => c && c.comment).filter(t => t)
+    return texts.length > 0 ? texts : undefined
   }
 
   function trimStart(st) {

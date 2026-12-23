@@ -65,6 +65,21 @@ This leads to the following output:
 ```
 See the example `doc/read-sample.js` that can be directly used in the shell: `node doc/read-sample.js`. The directory contains some more examples how to use it.
 
+### Separate comments
+
+By default, all comments of a move are merged into one, and so are the comments before the first move (`gameComment`). With the option `comments: 'separate'` each comment is kept as its own element:
+
+```javascript
+let game = parse('1. e4 {one} {[%csl Ra1] two} *', {startRule: "game", comments: "separate"})
+```
+
+| | default (`'merged'`) | `'separate'` |
+|---|---|---|
+| `commentAfter`, `commentMove` | `"one two"` | `["one", "two"]` |
+| `commentDiag`, `gameComment` | `{ comment: "one two", colorFields: ["Ra1"] }` | `[{ comment: "one" }, { colorFields: ["Ra1"], comment: "two" }]` |
+
+`commentAfter` and `commentMove` only have the comments with text, `commentDiag` has all comments after the move. `commentDiag` and `gameComment` are an empty array if there are no comments.
+
 ### Games with a set-up position
 
 The tag `FEN` alone marks a game that does not begin with the standard starting position. The tag `SetUp` is not needed for that: it is cancelled in the updated PGN specification, but it is still accepted (`"0"` or `"1"`) and returned in `tags`.
