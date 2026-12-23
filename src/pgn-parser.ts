@@ -4,7 +4,14 @@
 import PegParser from "./_pgn-parser.js";
 // const SyntaxError = require("./_pgn-parser").SyntaxError;
 //import { SyntaxError } from "./_pgn-parser-types"
-import { ParseTree, PgnOptions, Turn } from "./types";
+import {
+  ParseTree,
+  ParseTreeSeparateComments,
+  PgnMoveSeparateComments,
+  PgnOptions,
+  SeparateCommentsOptions,
+  Turn,
+} from "./types";
 import { PgnMove, Tags } from "@mliebelt/pgn-types";
 
 /**
@@ -14,7 +21,12 @@ import { PgnMove, Tags } from "@mliebelt/pgn-types";
  * @param options - the parameters that have to include the `startRule`
  * @returns a ParseTree or an array of ParseTrees, depending on the startRule
  */
-export function parse(input: string, options: PgnOptions): ParseTree | ParseTree[] | PgnMove[] | Tags {
+export function parse(
+  input: string,
+  options: SeparateCommentsOptions,
+): ParseTreeSeparateComments | ParseTreeSeparateComments[] | PgnMoveSeparateComments[] | Tags;
+export function parse(input: string, options: PgnOptions): ParseTree | ParseTree[] | PgnMove[] | Tags;
+export function parse(input: string, options: PgnOptions): any {
   if (!options || options.startRule === "games") {
     return parseGames(input, options);
   } else {
@@ -28,7 +40,9 @@ export function parse(input: string, options: PgnOptions): ParseTree | ParseTree
  * @param options - object with additional parameters (not used at the moment)
  * @returns a ParseTree with the defined structure
  */
-export function parseGame(input: string, options: PgnOptions = { startRule: "game" }): ParseTree {
+export function parseGame(input: string, options: SeparateCommentsOptions): ParseTreeSeparateComments;
+export function parseGame(input: string, options?: PgnOptions): ParseTree;
+export function parseGame(input: string, options: PgnOptions = { startRule: "game" }): any {
   try {
     input = input.trim();
     // Ensure that the correct structure exists: { tags: xxx, moves: ... }
@@ -164,7 +178,9 @@ function postParseGame(_parseTree: ParseTree, _input: string, _options: { startR
  * @param options the optional parameters (not used at the moment)
  * @returns an array of ParseTrees, one for each game included
  */
-export function parseGames(input: string, options: PgnOptions = { startRule: "games" }): ParseTree[] {
+export function parseGames(input: string, options: SeparateCommentsOptions): ParseTreeSeparateComments[];
+export function parseGames(input: string, options?: PgnOptions): ParseTree[];
+export function parseGames(input: string, options: PgnOptions = { startRule: "games" }): any {
   function handleGamesAnomaly(parseTree: ParseTree[]): ParseTree[] {
     if (!Array.isArray(parseTree)) return [];
     if (parseTree.length === 0) return parseTree;

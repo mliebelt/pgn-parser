@@ -794,6 +794,46 @@ parsingNAGs("should not read NAGs after a variation", function () {
 });
 parsingNAGs.run();
 
+const separateComments = suite("Parsing PGN game with option comments: 'separate'");
+const separate = { startRule: "game", comments: "separate" } as const;
+separateComments("should merge comments by default", function () {
+  const pgn = "1. e4 {one} {[%csl Ra1] two} *";
+  assert.is(parseGame(pgn).moves[0].commentAfter, "one two");
+  assert.equal(parseGame(pgn, { startRule: "game", comments: "merged" }), parseGame(pgn));
+});
+separateComments("should keep comments after a move separate", function () {
+  let move = parseGame("1. e4 {one} $1 {[%csl Ra1] two} ; three\n *", separate).moves[0];
+  assert.equal(move.commentAfter, ["one", "two", " three"]);
+  assert.equal(move.commentDiag, [{ comment: "one" }, { colorFields: ["Ra1"], comment: "two" }, { comment: " three" }]);
+  assert.equal(move.nag, ["$1"]);
+});
+separateComments("should keep comments before a move separate", function () {
+  let moves = parseGame("1. e4 (1. d4) {c} {d} 1... e5 *", separate).moves;
+  assert.equal(moves[1].commentMove, ["c", "d"]);
+  assert.is(moves[0].commentAfter, undefined);
+});
+separateComments("should keep comments in, between and after variations separate", function () {
+  let move = parseGame("1. e4 {a} (1. d4 {x} {y}) {b} (1. c4) {c} {d} *", separate).moves[0];
+  assert.equal(move.commentAfter, ["a", "b", "c", "d"]);
+  assert.equal(move.variations[0][0].commentAfter, ["x", "y"]);
+});
+separateComments("should only have comments with text in commentAfter", function () {
+  let moves = parseGame("1. e4 {[%clk 0:01:00]} {a} {} e5 {[%clk 0:01:00]} 2. d4 *", separate).moves;
+  assert.equal(moves[0].commentAfter, ["a"]);
+  assert.equal(moves[0].commentDiag, [{ clk: "0:01:00" }, { comment: "a" }]);
+  assert.is(moves[1].commentAfter, undefined);
+  assert.is(moves[1].commentDiag.length, 1);
+  assert.equal(moves[2].commentDiag, []);
+});
+separateComments("should work for many games, and keep game comments separate", function () {
+  let games = parseGames("{g} {[%csl Ra1] h} 1. e4 {a} {b} * 1. d4 {c} *", { startRule: "games", comments: "separate" });
+  assert.equal(games[0].gameComment, [{ comment: "g" }, { colorFields: ["Ra1"], comment: "h" }]);
+  assert.equal(games[1].gameComment, []);
+  assert.equal(games[0].moves[0].commentAfter, ["a", "b"]);
+  assert.equal(games[1].moves[0].commentAfter, ["c"]);
+});
+separateComments.run();
+
 const parsingPromotions = suite("Parsing PGN game with all kinds of promotions");
 parsingPromotions("should understand all promotions for white and black", function () {
   let my_res = parsePgn("e4=Q e5=R f3=B c6=N c4 c5");

@@ -26,6 +26,18 @@
     return ret
   }
 
+  // With the option `comments: "separate"`, each comment is kept as its own element. By default, all are merged.
+  function commentDiags(comments) {
+    if (options.comments === "separate") return comments.filter(c => c)
+    return comments.length > 0 ? merge(comments) : null
+  }
+
+  function commentTexts(comments) {
+    if (options.comments !== "separate") return merge(comments).comment
+    var texts = comments.map(c => c && c.comment).filter(t => t)
+    return texts.length > 0 ? texts : undefined
+  }
+
   function trimStart(st) {
     if (typeof st !== "string") return st
     var r=/^\s+/
@@ -56,7 +68,7 @@ game = BOM? t:tags? c:comments? p:pgn
     {
       //console.log("Length pgn: " + p.length);
       var mess = messages; messages = [];
-      return { tags: t, gameComment: c, moves: p, messages: mess }; }
+      return { tags: t, gameComment: commentDiags(c || []), moves: p, messages: mess }; }
 
 tags = BOM? ws members:(
       head:tag
@@ -277,13 +289,12 @@ pgn
   = BOM? ws cm:comments? ws mn:moveNumber? ws hm:halfMove  ws nag:nags?  dr:drawOffer? ws an:annotations ws vari:variations? all:pgn?
     { var arr = (all ? all : []);
       var move = {}; move.moveNumber = mn; move.notation = hm;
-      var ca = an.comments; nag = (nag || []).concat(an.nags);
-      if (vari && vari.comments.length > 0) { ca = merge((ca ? [ca] : []).concat(vari.comments)); }
-      if (ca) { move.commentAfter = ca.comment };
-      if (cm) { move.commentMove = cm.comment };
+      var ca = an.comments.concat(vari ? vari.comments : []); nag = (nag || []).concat(an.nags);
+      if (ca.length > 0) { move.commentAfter = commentTexts(ca) };
+      if (cm) { move.commentMove = commentTexts(cm) };
       if (dr) { move.drawOffer = true };
       move.variations = (vari ? vari.variations : []); move.nag = (nag.length > 0 ? nag : null); arr.unshift(move);
-      move.commentDiag = ca;
+      move.commentDiag = commentDiags(ca);
       return arr; }
   / ws e:endGame ws {return e; }
 
@@ -296,12 +307,11 @@ endGame
 // NAGs and comments behind a move, in any order.
 annotations
   = list:(n:nags { return { nags: n }; } / cm:comments ws { return { comments: cm }; })*
-    { var cms = list.map(e => e.comments).filter(c => c);
-      return { nags: list.flatMap(e => e.nags || []), comments: cms.length > 0 ? merge(cms) : null }; }
+    { return { nags: list.flatMap(e => e.nags || []), comments: list.flatMap(e => e.comments || []) }; }
 
 comments
   = cf:comment cfl:(ws c:comment { return c })*
-  { return merge([cf].concat(cfl)) }
+  { return [cf].concat(cfl) }
 
 comment
   = cl cr { return; }
@@ -433,7 +443,7 @@ digit
 variations
   = list:(vari:variation cm:variationComments? { return { variation: vari, comments: cm }; })+
     { return { variations: list.map(e => e.variation).filter(v => v),
-        comments: list.map(e => e.comments).filter(c => c) }; }
+        comments: list.flatMap(e => e.comments || []) }; }
 
 // An empty variation like "( )" or "( 10...)" is not valid PGN, but is ignored to read the game anyway.
 variation
