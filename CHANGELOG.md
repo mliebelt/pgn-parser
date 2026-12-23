@@ -11,6 +11,7 @@ This project adheres to [Semantic Versioning](http://semver.org/).
 
 * [#930](https://github.com/mliebelt/pgn-parser/issues/930) Ignore lines that start with `%` (escape mechanism, see spec section 6), instead of failing to read the file. A `%` line inside a comment stays part of the comment.
 * [#946](https://github.com/mliebelt/pgn-parser/pull/946) Messages of a comment after the last variation, like `e4 (d4) {[%clk 0:1:02] a} *`, are not added twice any more (thanks to bardrop)
+* [#945](https://github.com/mliebelt/pgn-parser/issues/945) Read NAGs and comments directly after a move in any order, like `e4 {comment} $1`, instead of failing to read the file. A NAG after a variation, like `e4 (d4) $1`, is still an error (thanks to bardrop)
 
 ## [1.5.0](https://www.npmjs.com/package/@mliebelt/pgn-parser/v/1.5.0) 26-12-02
 

@@ -274,14 +274,15 @@ integerString =
 	quotation_mark digits:[0-9]+ quotation_mark { return makeInteger(digits); }
 
 pgn
-  = BOM? ws cm:comments? ws mn:moveNumber? ws hm:halfMove  ws nag:nags?  dr:drawOffer? ws ca:comments? ws vari:variations? all:pgn?
+  = BOM? ws cm:comments? ws mn:moveNumber? ws hm:halfMove  ws nag:nags?  dr:drawOffer? ws an:annotations ws vari:variations? all:pgn?
     { var arr = (all ? all : []);
       var move = {}; move.moveNumber = mn; move.notation = hm;
+      var ca = an.comments; nag = (nag || []).concat(an.nags);
       if (vari && vari.comments.length > 0) { ca = merge((ca ? [ca] : []).concat(vari.comments)); }
       if (ca) { move.commentAfter = ca.comment };
       if (cm) { move.commentMove = cm.comment };
       if (dr) { move.drawOffer = true };
-      move.variations = (vari ? vari.variations : []); move.nag = (nag ? nag : null); arr.unshift(move);
+      move.variations = (vari ? vari.variations : []); move.nag = (nag.length > 0 ? nag : null); arr.unshift(move);
       move.commentDiag = ca;
       return arr; }
   / ws e:endGame ws {return e; }
@@ -291,6 +292,12 @@ drawOffer
 
 endGame
   = eg:innerResult { return [eg]; }
+
+// NAGs and comments behind a move, in any order.
+annotations
+  = list:(n:nags { return { nags: n }; } / cm:comments ws { return { comments: cm }; })*
+    { var cms = list.map(e => e.comments).filter(c => c);
+      return { nags: list.flatMap(e => e.nags || []), comments: cms.length > 0 ? merge(cms) : null }; }
 
 comments
   = cf:comment cfl:(ws c:comment { return c })*
