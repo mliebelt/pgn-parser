@@ -7,6 +7,8 @@ This project adheres to [Semantic Versioning](http://semver.org/).
 
 ### Changed
 
+* [#922](https://github.com/mliebelt/pgn-parser/issues/922) Document that the tag `FEN` alone marks a game with a set-up position. The tag `SetUp` is cancelled in the updated PGN specification, but is still accepted. The parse result does not change.
+
 ### Fixed
 
 * [#930](https://github.com/mliebelt/pgn-parser/issues/930) Ignore lines that start with `%` (escape mechanism, see spec section 6), instead of failing to read the file. A `%` line inside a comment stays part of the comment.
