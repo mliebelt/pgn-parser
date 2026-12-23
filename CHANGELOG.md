@@ -7,6 +7,12 @@ This project adheres to [Semantic Versioning](http://semver.org/).
 
 ### Changed
 
+### Fixed
+
+## [1.6.0](https://www.npmjs.com/package/@mliebelt/pgn-parser/v/1.6.0) 26-12-23
+
+### Changed
+
 * [#922](https://github.com/mliebelt/pgn-parser/issues/922) Document that the tag `FEN` alone marks a game with a set-up position. The tag `SetUp` is cancelled in the updated PGN specification, but is still accepted. The parse result does not change.
 * [#515](https://github.com/mliebelt/pgn-parser/issues/515) New option `comments: 'separate'` to get the comments of a move and the `gameComment` as array, instead of merged into one. The default is `'merged'`, that is the same as before (thanks to KeeghanM for the proposal)
 
