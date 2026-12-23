@@ -558,6 +558,15 @@ parsingVariations("should keep comments before the next move with that move", fu
   assert.is(my_res.moves[1].commentMove, "b");
   assert.is(my_res.messages.length, 1);
 });
+parsingVariations("should add the messages of a comment after the last variation only once", function () {
+  let my_res = <ParseTree>parseGame("1. e4 (1. d4) {[%clk 0:1:02] a} *", { startRule: "game" });
+  assert.is(my_res.moves[0].commentAfter, "a");
+  assert.is(my_res.messages.length, 1);
+  my_res = <ParseTree>parseGame("1. e4 (1. d4) {[%clk 0:1:02] a} (1. c4) {[%clk 0:1:03] b} *", { startRule: "game" });
+  assert.is(my_res.moves[0].variations.length, 2);
+  assert.is(my_res.moves[0].commentAfter, "a b");
+  assert.is(my_res.messages.length, 2);
+});
 parsingVariations("should read comments after a variation at the end of each game", function () {
   let my_res = parseGames('[White "A"]\n\n1. e4 (1. d4) {a} *\n\n[White "B"]\n\n1. c4 (1. d4) {b}\n\n[White "C"]\n\n1. f4 *');
   assert.is(my_res.length, 3);

@@ -836,9 +836,9 @@ function peg$parse(input, options) {
        else { ret += ":"; addMessage({ message: `Only 2 digits for minutes normally used`}) }
        return ret;  }
   function peg$f136(d) {    return d;  }
-  function peg$f137(head, cm, vari) {    return { comments: cm, variation: vari };  }
-  function peg$f138(head, tail, last) {    return { variations: [head].concat(tail.map(t => t.variation)).filter(v => v),
-           comments: tail.map(t => t.comments).concat([last]).filter(c => c) };  }
+  function peg$f137(vari, cm) {    return { variation: vari, comments: cm };  }
+  function peg$f138(list) {    return { variations: list.map(e => e.variation).filter(v => v),
+           comments: list.map(e => e.comments).filter(c => c) };  }
   function peg$f139(vari) {    return vari;  }
   function peg$f140() {    addMessage({ message: `Empty variation ignored` }); return null;  }
   function peg$f141(cm) {    return cm;  }
@@ -6119,39 +6119,35 @@ function peg$parse(input, options) {
   }
 
   function peg$parsevariations() {
-    let s0, s1, s2, s3, s4, s5;
+    let s0, s1, s2, s3, s4;
 
     s0 = peg$currPos;
-    s1 = peg$parsevariation();
-    if (s1 !== peg$FAILED) {
-      s2 = [];
-      for (;;) {
-        s3 = peg$currPos;
+    s1 = [];
+    for (;;) {
+      s2 = peg$currPos;
+      s3 = peg$parsevariation();
+      if (s3 !== peg$FAILED) {
         s4 = peg$parsevariationComments();
         if (s4 === peg$FAILED) {
           s4 = null;
         }
-        s5 = peg$parsevariation();
-        if (s5 !== peg$FAILED) {
-          peg$savedPos = s3;
-          s3 = peg$f137(s1, s4, s5);
-        } else {
-          peg$currPos = s3;
-          s3 = peg$FAILED;
-        }
-        if (s3 === peg$FAILED) { break; }
-        s2.push(s3);
+        peg$savedPos = s2;
+        s2 = peg$f137(s3, s4);
+      } else {
+        peg$currPos = s2;
+        s2 = peg$FAILED;
       }
-      s3 = peg$parsevariationComments();
-      if (s3 === peg$FAILED) {
-        s3 = null;
-      }
-      peg$savedPos = s0;
-      s0 = peg$f138(s1, s2, s3);
-    } else {
-      peg$currPos = s0;
-      s0 = peg$FAILED;
+      if (s2 === peg$FAILED) { break; }
+      s1.push(s2);
     }
+    if (s1.length < 1) {
+      s1 = peg$FAILED;
+    }
+    if (s1 !== peg$FAILED) {
+      peg$savedPos = s0;
+      s1 = peg$f138(s1);
+    }
+    s0 = s1;
 
     return s0;
   }
