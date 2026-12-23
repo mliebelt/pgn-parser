@@ -274,14 +274,17 @@ integerString =
 	quotation_mark digits:[0-9]+ quotation_mark { return makeInteger(digits); }
 
 pgn
-  = BOM? ws cm:comments? ws mn:moveNumber? ws hm:halfMove  ws nag:nags?  dr:drawOffer? ws ca:comments? ws vari:variations? all:pgn?
+  = BOM? ws cm:comments? ws mn:moveNumber? ws hm:halfMove  ws nag:nags?  dr:drawOffer? ws ca:comments? ws more:nagsAfterComment* vari:variations? all:pgn?
     { var arr = (all ? all : []);
       var move = {}; move.moveNumber = mn; move.notation = hm;
-      if (vari && vari.comments.length > 0) { ca = merge((ca ? [ca] : []).concat(vari.comments)); }
+      var later = more.concat(vari ? vari.annotations : []);
+      var laterComments = later.map(a => a.comments).filter(c => c);
+      if (laterComments.length > 0) { ca = merge((ca ? [ca] : []).concat(laterComments)); }
+      nag = later.reduce((all, a) => all.concat(a.nags || []), nag || []);
       if (ca) { move.commentAfter = ca.comment };
       if (cm) { move.commentMove = cm.comment };
       if (dr) { move.drawOffer = true };
-      move.variations = (vari ? vari.variations : []); move.nag = (nag ? nag : null); arr.unshift(move);
+      move.variations = (vari ? vari.variations : []); move.nag = (nag.length > 0 ? nag : null); arr.unshift(move);
       move.commentDiag = ca;
       return arr; }
   / ws e:endGame ws {return e; }
@@ -422,11 +425,16 @@ minutesClock
 digit
   = d:[0-9] { return d; }
 
-// A comment behind a variation that is not followed by a move belongs to the move the variation was given for.
+// The spec does not fix the order of NAGs and comments, so `e4 {comment} $1` is the same as `e4 $1 {comment}`.
+nagsAfterComment
+  = n:nags cm:comments? ws { return { nags: n, comments: cm }; }
+
+// A NAG behind a variation, or a comment that is not followed by a move, belongs to the move the variation was given for.
 variations
-  = head:variation tail:(cm:variationComments? vari:variation { return { comments: cm, variation: vari }; })* last:variationComments?
-    { return { variations: [head].concat(tail.map(t => t.variation)).filter(v => v),
-        comments: tail.map(t => t.comments).concat([last]).filter(c => c) }; }
+  = head:variation tail:(vari:variation { return { variation: vari }; }
+      / n:nags { return { nags: n }; }
+      / cm:variationComments { return { comments: cm }; })*
+    { return { variations: [head].concat(tail.map(t => t.variation)).filter(v => v), annotations: tail }; }
 
 // An empty variation like "( )" or "( 10...)" is not valid PGN, but is ignored to read the game anyway.
 variation
@@ -435,7 +443,7 @@ variation
 
 // The lookahead does not use the rule comments, because that adds messages.
 variationComments
-  = &(((cl [^}]* cr / semicolon [^\n\r]* (eol / !.)) ws)+ (pl / pr / bl / innerResult / !.)) cm:comments ws { return cm; }
+  = &(((cl [^}]* cr / semicolon [^\n\r]* (eol / !.)) ws)+ (pl / pr / bl / nag / innerResult / !.)) cm:comments ws { return cm; }
 
 pl = '('
 
