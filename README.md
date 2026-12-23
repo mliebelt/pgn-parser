@@ -65,6 +65,18 @@ This leads to the following output:
 ```
 See the example `doc/read-sample.js` that can be directly used in the shell: `node doc/read-sample.js`. The directory contains some more examples how to use it.
 
+### Games with a set-up position
+
+The tag `FEN` alone marks a game that does not begin with the standard starting position. The tag `SetUp` is not needed for that: it is cancelled in the updated PGN specification, but it is still accepted (`"0"` or `"1"`) and returned in `tags`.
+
+```
+[FEN "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1"]
+
+1... e5 *
+```
+
+The first move then has the `turn` that is given in the `FEN` (here `b`). The parser does not check if the `FEN` is valid.
+
 ## How to use it as an CLI?
 
 You can use `pgn-parser` as a command line tool for parsing PGN files to JSON
