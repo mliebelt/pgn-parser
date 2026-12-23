@@ -65,6 +65,27 @@ whenWorkingWithTags("should read alternative starting positions", function () {
         assert.is(res.SetUp,"1") 
         assert.is(res.FEN,"rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1") 
     })
+whenWorkingWithTags("should read a FEN tag without a SetUp tag (#922)", function () {
+        const fen = "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1"
+        let res = parseGame(`[FEN "${fen}"]\n\n1... e5 *`)
+        assert.is(res.tags.FEN, fen)
+        assert.is(res.tags.SetUp, undefined)
+        assert.is(res.moves[0].turn, "b")
+        assert.equal(res.messages, [])
+    })
+whenWorkingWithTags("should tolerate the legacy SetUp tag with and without a FEN tag (#922)", function () {
+        const fen = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"
+        for (const setUp of ["0", "1"]) {
+            let res = parseGame(`[SetUp "${setUp}"]\n\n1. e4 *`)
+            assert.is(res.tags.SetUp, setUp)
+            assert.is(res.tags.FEN, undefined)
+            assert.equal(res.messages, [])
+            res = parseGame(`[SetUp "${setUp}"]\n[FEN "${fen}"]\n\n1. e4 *`)
+            assert.is(res.tags.SetUp, setUp)
+            assert.is(res.tags.FEN, fen)
+            assert.equal(res.messages, [])
+        }
+    })
     // '["Key" "Value"] ["Key" "Value"] ["Key" "Value"] ["Key" "Value"] ["Key" "Value"] ["Key" "Value"] '
 whenWorkingWithTags("should read game conclusion and misc", function () {
         let res = parseTags('[Termination "death"] [Annotator "Me"] [Mode "OTB"] [PlyCount "17"]')
