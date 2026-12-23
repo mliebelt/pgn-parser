@@ -769,6 +769,29 @@ parsingNAGs("should read a combination of glyphs", function () {
   assert.equal(parsePgn("1. e4! N ± e5?! ⊕")[0].nag, ["$1", "$146", "$16"]);
   assert.equal(parsePgn("1. e4! N ± e5?! ⊕")[1].nag, ["$6", "$138"]);
 });
+parsingNAGs("should read NAGs after a comment", function () {
+  let my_res = parsePgn("1. e4 {c} $1 e5 ; d\n $2 $14 2. Nf3 {e} !? *");
+  assert.is(my_res.length, 3);
+  assert.equal(my_res[0].nag, ["$1"]);
+  assert.is(my_res[0].commentAfter, "c");
+  assert.equal(my_res[1].nag, ["$2", "$14"]);
+  assert.is(my_res[1].commentAfter, " d");
+  assert.not.ok(my_res[1].commentMove);
+  assert.equal(my_res[2].nag, ["$5"]);
+});
+parsingNAGs("should read NAGs before, between and after comments", function () {
+  let my_res = parsePgn("1. e4 $1 {c} $14 {d} $36 (1. d4 {e} $2) e5 *");
+  assert.is(my_res.length, 2);
+  assert.equal(my_res[0].nag, ["$1", "$14", "$36"]);
+  assert.is(my_res[0].commentAfter, "c d");
+  assert.equal(my_res[0].variations[0][0].nag, ["$2"]);
+  assert.is(my_res[0].variations[0][0].commentAfter, "e");
+  assert.is(my_res[1].nag, null);
+});
+parsingNAGs("should not read NAGs after a variation", function () {
+  assert.throws(() => parsePgn("1. e4 (1. d4) $1 e5 *"));
+  assert.throws(() => parsePgn("1. e4 (1. d4) {c} $1 e5 *"));
+});
 parsingNAGs.run();
 
 const parsingPromotions = suite("Parsing PGN game with all kinds of promotions");
