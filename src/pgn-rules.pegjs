@@ -458,8 +458,9 @@ pl = '('
 
 pr = ')'
 
+// The number needs no dot, so the first "0" of a castling like "0-0" must not be read as one.
 moveNumber
-    = num:integer whiteSpace* dot* whiteSpace* dot* { return num; }
+    = !castling num:integer whiteSpace* dot* whiteSpace* dot* { return num; }
 
 dot = "."
 
@@ -484,12 +485,16 @@ halfMove
     { var hm = {}; hm.fig = (fig ? fig : null); hm.strike = (str ? str : null); hm.col = col;
     hm.row = row; hm.check = (ch ? ch : null); hm.promotion = pr;
     hm.notation = (fig ? fig : "") + (str ? str : "") + col  + row + (pr ? pr : "") + (ch ? ch : ""); return hm; }
-  / 'O-O-O' ch:check? { var hm = {}; hm.notation = 'O-O-O'+ (ch ? ch : ""); hm.check = (ch ? ch : null); return  hm; }
-  / 'O-O' ch:check? { var hm = {}; hm.notation = 'O-O'+ (ch ? ch : ""); hm.check = (ch ? ch : null); return  hm; }
+  / cs:castling ch:check? { var hm = {}; hm.notation = cs + (ch ? ch : ""); hm.check = (ch ? ch : null); return  hm; }
   / fig:figure '@' col:column row:row
     { var hm = {}; hm.fig = fig; hm.drop = true; hm.col = col; hm.row = row; hm.notation = fig + '@' + col + row; return hm; }
   / ("Z0" / "-" "-")
      { var hm = {}; hm.notation = "Z0"; return hm; }
+
+// Castling is written with the letter O in the spec, but zeros (as in FIDE notation) are common.
+castling
+  = ('O-O-O' / '0-0-0') { return 'O-O-O'; }
+  / ('O-O' / '0-0') { return 'O-O'; }
 
 check
   = ch:(! '+-' '+') { return ch[1]; }
