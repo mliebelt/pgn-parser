@@ -485,13 +485,16 @@ halfMove
     { var hm = {}; hm.fig = (fig ? fig : null); hm.strike = (str ? str : null); hm.col = col;
     hm.row = row; hm.check = (ch ? ch : null); hm.promotion = pr;
     hm.notation = (fig ? fig : "") + (str ? str : "") + col  + row + (pr ? pr : "") + (ch ? ch : ""); return hm; }
-  / cs:castling ch:check? { var hm = {}; hm.notation = cs + (ch ? ch : ""); hm.check = (ch ? ch : null); return  hm; }
+  / cs:castling ch:check?
+    { if (text().startsWith("0")) { addMessage({ message: `Castling should be written with the letter O, not zero` }); }
+    var hm = {}; hm.notation = cs + (ch ? ch : ""); hm.check = (ch ? ch : null); return  hm; }
   / fig:figure '@' col:column row:row
     { var hm = {}; hm.fig = fig; hm.drop = true; hm.col = col; hm.row = row; hm.notation = fig + '@' + col + row; return hm; }
   / ("Z0" / "-" "-")
      { var hm = {}; hm.notation = "Z0"; return hm; }
 
 // Castling is written with the letter O in the spec, but zeros (as in FIDE notation) are common.
+// The message for zeros is added in halfMove, because this rule is also used in the lookahead of moveNumber.
 castling
   = ('O-O-O' / '0-0-0') { return 'O-O-O'; }
   / ('O-O' / '0-0') { return 'O-O'; }

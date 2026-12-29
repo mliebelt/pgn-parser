@@ -7,7 +7,8 @@ This project adheres to [Semantic Versioning](http://semver.org/).
 
 ### Changed
 
-* Read castling written with zeros (`0-0`, `0-0-0`), instead of failing to read the file. The `notation` is the same as for castling with letters (`O-O`, `O-O-O`).
+* [#953](https://github.com/mliebelt/pgn-parser/pull/953) Read castling written with zeros (`0-0`, `0-0-0`), instead of failing to read the file. The `notation` is the same as for castling with letters (`O-O`, `O-O-O`).
+* [#954](https://github.com/mliebelt/pgn-parser/issues/954) Add a message for each castling written with zeros, because the PGN specification requires the letter O. `0-0` at the end of a game is read as castling, not as a result.
 
 ### Fixed
 
