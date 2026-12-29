@@ -647,6 +647,24 @@ parsingDifferentNotations("should read short and long castling", function () {
   assert.is(my_res[0].notation.notation, "O-O");
   assert.is(my_res[1].notation.notation, "O-O-O");
 });
+parsingDifferentNotations("should read castling written with zeros as castling with letters", function () {
+  let my_res = parsePgn("1. 0-0 0-0-0+ 2. 0-0-0 $1 0-0#");
+  assert.equal(my_res.map((m) => m.notation.notation), ["O-O", "O-O-O+", "O-O-O", "O-O#"]);
+  assert.equal(my_res.map((m) => m.notation.check), [null, "+", null, "#"]);
+  assert.equal(my_res[2].nag, ["$1"]);
+  assert.equal(parsePgn("1. 0-0 0-0-0"), parsePgn("1. O-O O-O-O"));
+});
+parsingDifferentNotations("should not read the zero of a castling as move number", function () {
+  let my_res = parsePgn("4.0-0 Nf6 5 0-0-0 0-0 (5... 0-0-0) 0-0");
+  assert.equal(my_res.map((m) => m.notation.notation), ["O-O", "Nf6", "O-O-O", "O-O", "O-O"]);
+  assert.equal(my_res.map((m) => m.moveNumber), [4, null, 5, null, null]);
+  assert.is(my_res[3].variations[0][0].notation.notation, "O-O-O");
+});
+parsingDifferentNotations("should read results after castling written with zeros", function () {
+  assert.is(parseGame("1. e4 0-0 1-0").tags?.Result, "1-0");
+  assert.is(parseGame("1. e4 0-0-0 0-1").tags?.Result, "0-1");
+  assert.is(parseGame("1. e4 0-0 0-1").moves.length, 2);
+});
 parsingDifferentNotations.run();
 
 const parsingMoveNumbers = suite("Parsing PGN game with all kinds of move numbers in it");

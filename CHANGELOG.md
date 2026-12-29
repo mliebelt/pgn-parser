@@ -7,6 +7,8 @@ This project adheres to [Semantic Versioning](http://semver.org/).
 
 ### Changed
 
+* Read castling written with zeros (`0-0`, `0-0-0`), instead of failing to read the file. The `notation` is the same as for castling with letters (`O-O`, `O-O-O`).
+
 ### Fixed
 
 ## [1.6.0](https://www.npmjs.com/package/@mliebelt/pgn-parser/v/1.6.0) 26-12-23
