@@ -665,6 +665,25 @@ parsingDifferentNotations("should read results after castling written with zeros
   assert.is(parseGame("1. e4 0-0-0 0-1").tags?.Result, "0-1");
   assert.is(parseGame("1. e4 0-0 0-1").moves.length, 2);
 });
+parsingDifferentNotations("should add one message for each castling written with zeros", function () {
+  const text = "Castling should be written with the letter O, not zero";
+  let my_res = <ParseTree>parseGame("4. 0-0 Nf6 5 0-0-0+ 0-0 (5... 0-0-0 6. O-O) 0-0 *", { startRule: "game" });
+  assert.equal(my_res.messages.map((m) => m.message), [text, text, text, text, text]);
+  my_res = <ParseTree>parseGame("1. e4 0-0 *", { startRule: "game" });
+  assert.is(my_res.messages.length, 1);
+  assert.is((my_res.messages[0] as any).start.offset, 6);
+  assert.is((my_res.messages[0] as any).end.offset, 9);
+});
+parsingDifferentNotations("should not add a message for castling written with letters", function () {
+  let my_res = <ParseTree>parseGame("1. O-O O-O-O+ (1... O-O) *", { startRule: "game" });
+  assert.is(my_res.messages.length, 0);
+});
+parsingDifferentNotations("should read 0-0 at the end of a game as castling, with a message", function () {
+  let my_res = <ParseTree>parseGame("1. e4 e5 2. Nf3 Nf6 0-0", { startRule: "game" });
+  assert.is(my_res.moves.length, 5);
+  assert.is(my_res.moves[4].notation.notation, "O-O");
+  assert.is(my_res.messages.length, 1);
+});
 parsingDifferentNotations.run();
 
 const parsingMoveNumbers = suite("Parsing PGN game with all kinds of move numbers in it");

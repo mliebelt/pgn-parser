@@ -862,7 +862,8 @@ function peg$parse(input, options) {
   function peg$f150(fig, str, col, row, pr, ch) {    var hm = {}; hm.fig = (fig ? fig : null); hm.strike = (str ? str : null); hm.col = col;
        hm.row = row; hm.check = (ch ? ch : null); hm.promotion = pr;
        hm.notation = (fig ? fig : "") + (str ? str : "") + col  + row + (pr ? pr : "") + (ch ? ch : ""); return hm;  }
-  function peg$f151(cs, ch) {    var hm = {}; hm.notation = cs + (ch ? ch : ""); hm.check = (ch ? ch : null); return  hm;  }
+  function peg$f151(cs, ch) {    if (text().startsWith("0")) { addMessage({ message: `Castling should be written with the letter O, not zero` }); }
+       var hm = {}; hm.notation = cs + (ch ? ch : ""); hm.check = (ch ? ch : null); return  hm;  }
   function peg$f152(fig, col, row) {    var hm = {}; hm.fig = fig; hm.drop = true; hm.col = col; hm.row = row; hm.notation = fig + '@' + col + row; return hm;  }
   function peg$f153() {    var hm = {}; hm.notation = "Z0"; return hm;  }
   function peg$f154() {    return 'O-O-O';  }
