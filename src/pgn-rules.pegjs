@@ -477,7 +477,7 @@ halfMove
     hm.col = col; hm.row = row; hm.check = (ch ? ch : null); hm.promotion = pr;
     hm.notation = (fig ? fig : "") + (disc ? disc : "") + (str ? str : "") + col + row + (pr ? pr : "") + (ch ? ch : "");
     return hm; }
-  / fig:figure? cols:column rows:row str:strikeOrDash? col:column row:row pr:promotion? ch:check?
+  / fig:figure? cols:column rows:row str:strikeOrDash? col:column row:row pr:promotion? ch:check? ws 'e.p.'?
     { var hm = {}; hm.fig = (fig ? fig : null); hm.strike = (str =='x' ? str : null); hm.col = col; hm.row = row;
     hm.notation = (fig && (fig!=='P') ? fig : "") + cols + rows + (str=='x' ? str : "-") + col  + row + (pr ? pr : "") + (ch ? ch : "");
     hm.check = (ch ? ch : null); hm.promotion = pr; return hm; }
@@ -499,8 +499,10 @@ castling
   = ('O-O-O' / '0-0-0') { return 'O-O-O'; }
   / ('O-O' / '0-0') { return 'O-O'; }
 
+// FIDE allows "++" for checkmate, the PGN spec only "#". The lookahead keeps "++-" as check, followed by the NAG "+-".
 check
-  = ch:(! '+-' '+') { return ch[1]; }
+  = '++' ! [-−] { addMessage({ message: `Checkmate should be written with #, not ++` }); return '#'; }
+  / ch:(! '+-' '+') { return ch[1]; }
   / ch:(! '$$$' '#') { return ch[1]; }
 
 promotion

@@ -920,6 +920,50 @@ followLawsOfChess("should allow 'e.p.' in the notation", function () {
   assert.is(my_res.length, 1);
   assert.is(my_res[0].notation.notation, "exd6");
 });
+followLawsOfChess("should allow 'e.p.' after a move in long form", function () {
+  let my_res = parsePgn("6. e5xd6 e.p. Ne4xd6 (6... c4xb3+ e.p. {text}) 7. e5-f6 e.p.");
+  assert.equal(my_res.map((m) => m.notation.notation), ["e5xd6", "Ne4xd6", "e5-f6"]);
+  assert.is(my_res[1].variations[0][0].notation.notation, "c4xb3+");
+  assert.is(my_res[1].variations[0][0].commentAfter, "text");
+});
+followLawsOfChess("should read '++' as checkmate, with a message", function () {
+  let my_res = <ParseTree>parseGame("1. Qf7++ (1. Qh5xf7++ $1) O-O++ 2. exd8=Q++ {mate} 1-0", { startRule: "game" });
+  assert.equal(my_res.moves.map((m) => m.notation.notation), ["Qf7#", "O-O#", "exd8=Q#"]);
+  assert.equal(my_res.moves.map((m) => m.notation.check), ["#", "#", "#"]);
+  assert.is(my_res.moves[0].variations[0][0].notation.notation, "Qh5xf7#");
+  const text = "Checkmate should be written with #, not ++";
+  assert.equal(my_res.messages.map((m) => m.message), [text, text, text, text]);
+  assert.is((my_res.messages[0] as any).start.offset, 6);
+  assert.is((my_res.messages[0] as any).end.offset, 8);
+});
+followLawsOfChess("should not add a message for '+' and '#'", function () {
+  let my_res = <ParseTree>parseGame("1. Qf7+ Kd8 2. Qf8# *", { startRule: "game" });
+  assert.is(my_res.messages.length, 0);
+});
+followLawsOfChess("should still read '+' followed by the NAG '+-'", function () {
+  ["Qf7++-", "Qf7++−", "Qf7+ +-"].forEach((pgn) => {
+    let my_res = <ParseTree>parseGame("1. " + pgn + " *", { startRule: "game" });
+    assert.is(my_res.moves[0].notation.notation, "Qf7+");
+    assert.equal(my_res.moves[0].nag, ["$18"]);
+    assert.is(my_res.messages.length, 0);
+  });
+});
+followLawsOfChess("should read the sample games of the FIDE Laws of Chess, Appendix C", function () {
+  // The text of FIDE is unchanged. Move 8 of the last one (`Qd4d3`) is different to the others there.
+  const samples = [
+    "1.e4 e5 2. Nf3 Nf6 3. d4 exd4 4. e5 Ne4 5. Qxd4 d5 6. exd6 e.p. Nxd6 7. Bg5 Nc6 8. Qe3+ Be7 9. Nbd2 0-0 10. 0-0-0 Re8 11. Kb1 (=)",
+    "1. e4 e5 2. Nf3 Nf6 3. d4 ed4 4. e5 Ne4 5. Qd4 d5 6. ed6 Nd6 7. Bg5 Nc6 8. Qe3 Be7 9 Nbd2 0-0 10. 0-0-0 Re8 11. Kb1 (=)",
+    "1. e2e4 e7e5 2.Ng1f3 Ng8f6 3. d2d4 e5xd4 4. e4e5 Nf6e4 5. Qd1xd4 d7d5 6. e5xd6 e.p. Ne4xd6 7. Bc1g5 Nb8c6 8. Qd4d3 Bf8e7 9. Nb1d2 0-0 10. 0-0-0 Rf8e8 11. Kb1 (=)",
+  ];
+  samples.forEach((pgn) => {
+    let my_res = <ParseTree>parseGame(pgn, { startRule: "game" });
+    assert.is(my_res.moves.length, 21);
+    assert.is(my_res.moves[17].notation.notation, "O-O");
+    assert.is(my_res.moves[18].notation.notation, "O-O-O");
+    assert.is(my_res.moves[20].drawOffer, true);
+    assert.is(my_res.messages.length, 2);
+  });
+});
 followLawsOfChess.run();
 
 const complexOrErrors = suite("Just examples of complex notations or errors of the past");

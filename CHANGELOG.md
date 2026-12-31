@@ -9,10 +9,12 @@ This project adheres to [Semantic Versioning](http://semver.org/).
 
 * [#953](https://github.com/mliebelt/pgn-parser/pull/953) Read castling written with zeros (`0-0`, `0-0-0`), instead of failing to read the file. The `notation` is the same as for castling with letters (`O-O`, `O-O-O`).
 * [#954](https://github.com/mliebelt/pgn-parser/issues/954) Add a message for each castling written with zeros, because the PGN specification requires the letter O. `0-0` at the end of a game is read as castling, not as a result.
+* [#957](https://github.com/mliebelt/pgn-parser/issues/957) Read `++` as checkmate, as FIDE allows it, instead of failing to read the file. The `notation` has `#`, and a message is added. `++-` is still read as check, followed by the NAG `+-`.
 
 ### Fixed
 
 * Read the tags `Time` and `UTCTime` with a fraction of a second, like `[Time "12:34:56.789"]`, instead of failing to read the file. The fraction is returned in `millis`, and a message is added.
+* [#957](https://github.com/mliebelt/pgn-parser/issues/957) Read `e.p.` after a move in long form, like `e5xd6 e.p.`, instead of failing to read the file. It was only read after the short form (`exd6 e.p.`).
 
 ## [1.6.0](https://www.npmjs.com/package/@mliebelt/pgn-parser/v/1.6.0) 26-12-23
 
