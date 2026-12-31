@@ -12,6 +12,8 @@ This project adheres to [Semantic Versioning](http://semver.org/).
 
 ### Fixed
 
+* Read the tags `Time` and `UTCTime` with a fraction of a second, like `[Time "12:34:56.789"]`, instead of failing to read the file. The fraction is returned in `millis`, and a message is added.
+
 ## [1.6.0](https://www.npmjs.com/package/@mliebelt/pgn-parser/v/1.6.0) 26-12-23
 
 ### Changed

@@ -733,7 +733,7 @@ function peg$parse(input, options) {
          if (millis) {
             val = val + '.' + millis;
             addMessage({ message: `Unusual use of millis in time: ${val}` });
-            mi(millis);
+            ms = parseInt((millis + "00").slice(0, 3), 10);
          }
          return { value: val, hour: mi(hour), minute: mi(minute), second: mi(second), millis: ms };  }
   function peg$f65(millis) {    return millis.join("");  }
