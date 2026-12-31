@@ -7,14 +7,21 @@ This project adheres to [Semantic Versioning](http://semver.org/).
 
 ### Changed
 
-* [#953](https://github.com/mliebelt/pgn-parser/pull/953) Read castling written with zeros (`0-0`, `0-0-0`), instead of failing to read the file. The `notation` is the same as for castling with letters (`O-O`, `O-O-O`).
+### Fixed
+
+## [1.7.0](https://www.npmjs.com/package/@mliebelt/pgn-parser/v/1.7.0) 26-12-31
+
+### Changed
+
+* [#953](https://github.com/mliebelt/pgn-parser/pull/953) Read castling written with zeros (`0-0`, `0-0-0`), instead of failing to read the file. The `notation` is the same as for castling with letters (`O-O`, `O-O-O`) (thanks to TowelSniffer)
 * [#954](https://github.com/mliebelt/pgn-parser/issues/954) Add a message for each castling written with zeros, because the PGN specification requires the letter O. `0-0` at the end of a game is read as castling, not as a result.
 * [#957](https://github.com/mliebelt/pgn-parser/issues/957) Read `++` as checkmate, as FIDE allows it, instead of failing to read the file. The `notation` has `#`, and a message is added. `++-` is still read as check, followed by the NAG `+-`.
 
 ### Fixed
 
-* Read the tags `Time` and `UTCTime` with a fraction of a second, like `[Time "12:34:56.789"]`, instead of failing to read the file. The fraction is returned in `millis`, and a message is added.
+* [#956](https://github.com/mliebelt/pgn-parser/pull/956) Read the tags `Time` and `UTCTime` with a fraction of a second, like `[Time "12:34:56.789"]`, instead of failing to read the file. The fraction is returned in `millis`, and a message is added (thanks to otavioturatti)
 * [#957](https://github.com/mliebelt/pgn-parser/issues/957) Read `e.p.` after a move in long form, like `e5xd6 e.p.`, instead of failing to read the file. It was only read after the short form (`exd6 e.p.`).
+* The type `PgnMove` has `drawOffer` as optional, because the parser sets it only if there is a draw offer (update to `pgn-types` 1.0.5).
 
 ## [1.6.0](https://www.npmjs.com/package/@mliebelt/pgn-parser/v/1.6.0) 26-12-23
 
