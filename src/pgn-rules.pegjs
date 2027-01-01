@@ -488,8 +488,9 @@ halfMove
   / cs:castling ch:check?
     { if (text().startsWith("0")) { addMessage({ message: `Castling should be written with the letter O, not zero` }); }
     var hm = {}; hm.notation = cs + (ch ? ch : ""); hm.check = (ch ? ch : null); return  hm; }
-  / fig:figure '@' col:column row:row
-    { var hm = {}; hm.fig = fig; hm.drop = true; hm.col = col; hm.row = row; hm.notation = fig + '@' + col + row; return hm; }
+  / fig:figure? '@' col:column row:row ch:check?
+    { var hm = {}; hm.fig = (fig ? fig : null); hm.drop = true; hm.col = col; hm.row = row; hm.check = (ch ? ch : null);
+    hm.notation = (fig ? fig : "") + '@' + col + row + (ch ? ch : ""); return hm; }
   / ("Z0" / "-" "-")
      { var hm = {}; hm.notation = "Z0"; return hm; }
 
