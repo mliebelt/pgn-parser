@@ -867,7 +867,8 @@ function peg$parse(input, options) {
        hm.notation = (fig ? fig : "") + (str ? str : "") + col  + row + (pr ? pr : "") + (ch ? ch : ""); return hm;  }
   function peg$f151(cs, ch) {    if (text().startsWith("0")) { addMessage({ message: `Castling should be written with the letter O, not zero` }); }
        var hm = {}; hm.notation = cs + (ch ? ch : ""); hm.check = (ch ? ch : null); return  hm;  }
-  function peg$f152(fig, col, row) {    var hm = {}; hm.fig = fig; hm.drop = true; hm.col = col; hm.row = row; hm.notation = fig + '@' + col + row; return hm;  }
+  function peg$f152(fig, col, row, ch) {    var hm = {}; hm.fig = (fig ? fig : null); hm.drop = true; hm.col = col; hm.row = row; hm.check = (ch ? ch : null);
+       hm.notation = (fig ? fig : "") + '@' + col + row + (ch ? ch : ""); return hm;  }
   function peg$f153() {    var hm = {}; hm.notation = "Z0"; return hm;  }
   function peg$f154() {    return 'O-O-O';  }
   function peg$f155() {    return 'O-O';  }
@@ -6750,25 +6751,27 @@ function peg$parse(input, options) {
           if (s0 === peg$FAILED) {
             s0 = peg$currPos;
             s1 = peg$parsefigure();
-            if (s1 !== peg$FAILED) {
-              if (input.charCodeAt(peg$currPos) === 64) {
-                s2 = peg$c176;
-                peg$currPos++;
-              } else {
-                s2 = peg$FAILED;
-                if (peg$silentFails === 0) { peg$fail(peg$e188); }
-              }
-              if (s2 !== peg$FAILED) {
-                s3 = peg$parsecolumn();
-                if (s3 !== peg$FAILED) {
-                  s4 = peg$parserow();
-                  if (s4 !== peg$FAILED) {
-                    peg$savedPos = s0;
-                    s0 = peg$f152(s1, s3, s4);
-                  } else {
-                    peg$currPos = s0;
-                    s0 = peg$FAILED;
+            if (s1 === peg$FAILED) {
+              s1 = null;
+            }
+            if (input.charCodeAt(peg$currPos) === 64) {
+              s2 = peg$c176;
+              peg$currPos++;
+            } else {
+              s2 = peg$FAILED;
+              if (peg$silentFails === 0) { peg$fail(peg$e188); }
+            }
+            if (s2 !== peg$FAILED) {
+              s3 = peg$parsecolumn();
+              if (s3 !== peg$FAILED) {
+                s4 = peg$parserow();
+                if (s4 !== peg$FAILED) {
+                  s5 = peg$parsecheck();
+                  if (s5 === peg$FAILED) {
+                    s5 = null;
                   }
+                  peg$savedPos = s0;
+                  s0 = peg$f152(s1, s3, s4, s5);
                 } else {
                   peg$currPos = s0;
                   s0 = peg$FAILED;
