@@ -9,6 +9,7 @@ This project adheres to [Semantic Versioning](http://semver.org/).
 
 ### Fixed
 
+* Ignore a result at the end of a variation, like `(1. d4 d5 1-0)` (with a message), instead of failing to read the whole file
 * [#960](https://github.com/mliebelt/pgn-parser/issues/960) Read drops with check or mate, like `N@e2+` and `Q@g2#` (Crazyhouse), instead of failing to read the file. A pawn drop without the letter, like `@g2`, is read as well.
 
 ## [1.7.0](https://www.npmjs.com/package/@mliebelt/pgn-parser/v/1.7.0) 26-12-31

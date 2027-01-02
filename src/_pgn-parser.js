@@ -849,7 +849,8 @@ function peg$parse(input, options) {
   function peg$f140(vari, cm) {    return { variation: vari, comments: cm };  }
   function peg$f141(list) {    return { variations: list.map(e => e.variation).filter(v => v),
            comments: list.flatMap(e => e.comments || []) };  }
-  function peg$f142(vari) {    return vari;  }
+  function peg$f142(vari) {    if (typeof vari[vari.length - 1] === "string") { addMessage({ message: `Result in variation ignored: "${vari.pop()}"` }) }
+         return vari.length > 0 ? vari : null;  }
   function peg$f143() {    addMessage({ message: `Empty variation ignored` }); return null;  }
   function peg$f144(cm) {    return cm;  }
   function peg$f145(num) {    return num;  }

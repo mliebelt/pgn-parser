@@ -446,8 +446,11 @@ variations
         comments: list.flatMap(e => e.comments || []) }; }
 
 // An empty variation like "( )" or "( 10...)" is not valid PGN, but is ignored to read the game anyway.
+// A result like in "(1. d4 d5 1-0)" is not valid PGN either. It is dropped, because it does not belong to the game.
 variation
-  = pl vari:pgn pr ws { return vari; }
+  = pl vari:pgn pr ws
+    { if (typeof vari[vari.length - 1] === "string") { addMessage({ message: `Result in variation ignored: "${vari.pop()}"` }) }
+      return vari.length > 0 ? vari : null; }
   / pl ws (moveNumber ws)? pr ws { addMessage({ message: `Empty variation ignored` }); return null; }
 
 // The lookahead does not use the rule comments, because that adds messages.
