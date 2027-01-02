@@ -38,6 +38,13 @@
     return texts.length > 0 ? texts : undefined
   }
 
+  // The comments behind a result are kept at the list of moves, until the last move (or the game) takes them.
+  function takeResultComments(moves) {
+    var comments = moves.resultComments || []
+    delete moves.resultComments
+    return comments
+  }
+
   function trimStart(st) {
     if (typeof st !== "string") return st
     var r=/^\s+/
@@ -68,7 +75,8 @@ game = BOM? t:tags? c:comments? p:pgn
     {
       //console.log("Length pgn: " + p.length);
       var mess = messages; messages = [];
-      return { tags: t, gameComment: commentDiags(c || []), moves: p, messages: mess }; }
+      // Without moves, the comments behind the result belong to the game.
+      return { tags: t, gameComment: commentDiags((c || []).concat(takeResultComments(p))), moves: p, messages: mess }; }
 
 tags = BOM? ws members:(
       head:tag
@@ -289,14 +297,19 @@ pgn
   = BOM? ws cm:comments? ws mn:moveNumber? ws hm:halfMove  ws nag:nags?  dr:drawOffer? ws an:annotations ws vari:variations? all:pgn?
     { var arr = (all ? all : []);
       var move = {}; move.moveNumber = mn; move.notation = hm;
-      var ca = an.comments.concat(vari ? vari.comments : []); nag = (nag || []).concat(an.nags);
+      var ca = an.comments.concat(vari ? vari.comments : [], takeResultComments(arr)); nag = (nag || []).concat(an.nags);
       if (ca.length > 0) { move.commentAfter = commentTexts(ca) };
       if (cm) { move.commentMove = commentTexts(cm) };
       if (dr) { move.drawOffer = true };
       move.variations = (vari ? vari.variations : []); move.nag = (nag.length > 0 ? nag : null); arr.unshift(move);
       move.commentDiag = commentDiags(ca);
       return arr; }
-  / ws e:endGame ws {return e; }
+  / ws e:endGame cm:resultComments? ws { if (cm) { e.resultComments = cm } return e; }
+
+// A comment behind the result belongs to the last move, if the game or variation ends there.
+// If moves or a result follow, it is the comment of the next game.
+resultComments
+  = ws &(commentsLookahead (pr / BOM? ws bl / !.)) cm:comments { return cm; }
 
 drawOffer
   = pl '=' pr
@@ -450,12 +463,16 @@ variations
 variation
   = pl vari:pgn pr ws
     { if (typeof vari[vari.length - 1] === "string") { addMessage({ message: `Result in variation ignored: "${vari.pop()}"` }) }
+      takeResultComments(vari); // only left if the variation has no moves
       return vari.length > 0 ? vari : null; }
   / pl ws (moveNumber ws)? pr ws { addMessage({ message: `Empty variation ignored` }); return null; }
 
-// The lookahead does not use the rule comments, because that adds messages.
+// The lookaheads do not use the rule comments, because that adds messages.
+commentsLookahead
+  = ((cl [^}]* cr / semicolon [^\n\r]* (eol / !.)) ws)+
+
 variationComments
-  = &(((cl [^}]* cr / semicolon [^\n\r]* (eol / !.)) ws)+ (pl / pr / bl / innerResult / !.)) cm:comments ws { return cm; }
+  = &(commentsLookahead (pl / pr / bl / innerResult / !.)) cm:comments ws { return cm; }
 
 pl = '('
 

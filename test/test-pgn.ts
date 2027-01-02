@@ -651,6 +651,16 @@ parsingVariations("should read all games when one game has a variation with a re
   assert.is(my_res[1].moves[0].variations[0].length, 1);
   assert.is(my_res[1].moves[0].variations[0][0].commentAfter, "x");
 });
+parsingVariations("should read a comment behind the result of a variation", function () {
+  let my_res = <ParseTree>parseGame("1. e4 (1. d4 d5 {a} 1-0 {White wins}) (1-0 {x}) e5 *", { startRule: "game" });
+  assert.is(my_res.moves.length, 2);
+  assert.is(my_res.moves[0].variations.length, 1);
+  assert.is(my_res.moves[0].variations[0].length, 2);
+  assert.is(my_res.moves[0].variations[0][0].commentAfter, undefined);
+  assert.is(my_res.moves[0].variations[0][1].commentAfter, "a White wins");
+  assert.is(my_res.moves[0].commentAfter, undefined);
+  assert.is(my_res.messages.length, 2);
+});
 parsingVariations.run();
 
 const parsingDifferentNotations = suite("Parsing PGN game with different notations used");
@@ -1139,3 +1149,45 @@ postProcessing("should understand all variations well", function () {
   assert.is(my_res[1].variations[1][2].turn, "b");
 });
 postProcessing.run();
+
+const commentsBehindResult = suite("Comments behind the result");
+commentsBehindResult("should belong to the last move", function () {
+  for (const startRule of ["game", "pgn"] as const) {
+    let my_res = <ParseTree>parse("1. e4 e5 {a} (1... c5) {b} 1-0 {[%csl Ra1] c} ; d", { startRule });
+    assert.is(my_res.moves.length, 2);
+    assert.is(my_res.moves[0].commentAfter, undefined);
+    assert.is(my_res.moves[1].commentAfter, "a b c d");
+    assert.equal(my_res.moves[1].commentDiag.colorFields, ["Ra1"]);
+  }
+});
+commentsBehindResult("should be kept separate with the option", function () {
+  let my_res = parseGame("1. e4 {a} 1-0 {b} {c}", { startRule: "game", comments: "separate" });
+  assert.equal(my_res.moves[0].commentAfter, ["a", "b", "c"]);
+  assert.is(my_res.moves[0].commentDiag.length, 3);
+});
+commentsBehindResult("should belong to the game if there are no moves", function () {
+  let my_res = parseGame('[White "Me"]\n\n{a} 1-0 {forfeit}', { startRule: "game" });
+  assert.is(my_res.moves.length, 0);
+  assert.is(my_res.gameComment!.comment, "a forfeit");
+});
+commentsBehindResult("should belong to the finished game if tags or nothing follows", function () {
+  let my_res = parseGames('1. e4 1-0 {White [wins]}\n\n[White "Me"]\n\n1. d4 0-1 ; Black wins');
+  assert.is(my_res.length, 2);
+  assert.is(my_res[0].moves[0].commentAfter, "White [wins]");
+  assert.is(my_res[0].tags!["Result"], "1-0");
+  assert.is(my_res[1].gameComment, null);
+  assert.is(my_res[1].moves[0].commentAfter, " Black wins");
+});
+commentsBehindResult("should belong to the next game if its moves follow", function () {
+  let my_res = parseGames("1. e4 * {next} 1. d4 *");
+  assert.is(my_res.length, 2);
+  assert.is(my_res[0].moves[0].commentAfter, undefined);
+  assert.is(my_res[1].gameComment!.comment, "next");
+});
+commentsBehindResult("should add messages only once", function () {
+  let my_res = parseGames("1. e4 * {[%clk 0:5]}");
+  let messages = my_res[0].messages.map((m) => m.message);
+  assert.ok(messages.length > 0);
+  assert.is(new Set(messages).size, messages.length);
+});
+commentsBehindResult.run();
