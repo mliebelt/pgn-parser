@@ -1072,6 +1072,35 @@ parsingCrazyhouse("should understand drop notation", function () {
   assert.is(move.drop, true);
   assert.is(move.notation, "B@e7");
 });
+parsingCrazyhouse("should understand drops with check and mate", function () {
+  let my_res = parsePgn("10... N@e2+ { [%clk 0:00:52] } 11. Kh1 Q@g2#");
+  assert.is(my_res.length, 3);
+  let check = my_res[0].notation;
+  assert.is(check.fig, "N");
+  assert.is(check.drop, true);
+  assert.is(check.check, "+");
+  assert.is(check.notation, "N@e2+");
+  assert.is(my_res[0].commentDiag.clk, "0:00:52");
+  let mate = my_res[2].notation;
+  assert.is(mate.drop, true);
+  assert.is(mate.check, "#");
+  assert.is(mate.notation, "Q@g2#");
+});
+parsingCrazyhouse("should have no check for a drop without check", function () {
+  let my_res = parsePgn("12... B@e7");
+  assert.is(my_res[0].notation.check, null);
+});
+parsingCrazyhouse("should understand pawn drops without the letter P", function () {
+  let my_res = parsePgn("8. @g2 @e3+");
+  assert.is(my_res.length, 2);
+  let drop = my_res[0].notation;
+  assert.is(drop.fig, null);
+  assert.is(drop.drop, true);
+  assert.is(drop.col, "g");
+  assert.is(drop.row, "2");
+  assert.is(drop.notation, "@g2");
+  assert.is(my_res[1].notation.notation, "@e3+");
+});
 parsingCrazyhouse.run();
 
 const postProcessing = suite("When doing post processing of one game (only pgn)");
