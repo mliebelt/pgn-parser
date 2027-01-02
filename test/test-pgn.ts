@@ -626,6 +626,31 @@ parsingVariations("should read all games when one game has empty variations", fu
   assert.is(my_res[2].moves[0].notation.notation, "f4");
   assert.is(my_res[2].messages.length, 0);
 });
+parsingVariations("should drop the result of a variation", function () {
+  let my_res = <ParseTree>parseGame("1. e4 (1. d4 d5 (1... Nf6 1/2-1/2) 2. c4 1-0) 1... e5 (1... c5 *) (0-1) 2. Nf3 0-1", { startRule: "game" });
+  assert.is(my_res.moves.length, 3);
+  assert.is(my_res.tags!["Result"], "0-1");
+  const vari = my_res.moves[0].variations[0];
+  assert.equal(vari.map((m) => m.notation.notation), ["d4", "d5", "c4"]);
+  assert.equal(vari.map((m) => m.turn), ["w", "b", "w"]);
+  assert.equal(vari[1].variations[0].map((m) => m.notation.notation), ["Nf6"]);
+  assert.is(my_res.moves[1].variations.length, 1);
+  assert.equal(my_res.moves[1].variations[0].map((m) => m.notation.notation), ["c5"]);
+  assert.is(my_res.moves[2].turn, "w");
+  assert.equal(my_res.messages.map((m) => m.message), [
+    'Result in variation ignored: "1/2-1/2"',
+    'Result in variation ignored: "1-0"',
+    'Result in variation ignored: "*"',
+    'Result in variation ignored: "0-1"',
+  ]);
+});
+parsingVariations("should read all games when one game has a variation with a result", function () {
+  let my_res = parseGames("1. e4 (1. d4 1-0) e5 *\n\n1. f4 (1. c4 {x} 0-1) *");
+  assert.is(my_res.length, 2);
+  assert.is(my_res[0].moves.length, 2);
+  assert.is(my_res[1].moves[0].variations[0].length, 1);
+  assert.is(my_res[1].moves[0].variations[0][0].commentAfter, "x");
+});
 parsingVariations.run();
 
 const parsingDifferentNotations = suite("Parsing PGN game with different notations used");

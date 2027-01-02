@@ -9,6 +9,8 @@ This project adheres to [Semantic Versioning](http://semver.org/).
 
 ### Fixed
 
+* Ignore a result at the end of a variation, like `(1. d4 d5 1-0)` (with a message), instead of failing to read the whole file
+
 ## [1.7.0](https://www.npmjs.com/package/@mliebelt/pgn-parser/v/1.7.0) 26-12-31
 
 ### Changed
